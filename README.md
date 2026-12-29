@@ -1,51 +1,56 @@
-# Pakkathunai (பக்கத்துணை): read it, say it back, remember it
+# Pakkathunai (பக்கத்துணை)
 
-A reading companion for Tamil and English pages. Photograph a page, hear it explained, then recall it aloud and find out what you missed.
+A warm reading companion that helps you absorb a page and remember it. Upload a PDF or page image, record a short voice note, or paste a passage. Pakkathunai creates a short spoken recap, a memorable one-sentence hook, and three active-recall questions. You can answer aloud or type your answer to get supportive recall feedback.
 
-Built solo for the Sarvam AI Year-End Hackathon (Read More Books track).
+Built for the Sarvam AI Year-End Hackathon, Resolution 01: Read More Books.
 
-> **Status:** in development.
+## Features
 
-## The problem
-Finishing a page is not the same as remembering it, especially with dense or older Tamil writing.
+- Extract printed text from PDFs and page images with Sarvam Document AI.
+- Fall back to pasted or typed text if extraction is unavailable.
+- Transcribe a short recorded passage with Saaras.
+- Generate a strict-JSON recap and three passage-grounded questions with Sarvam 105B.
+- Read the recap aloud with Bulbul text-to-speech.
+- Transcribe an optional spoken answer with Saaras and compare it with the passage.
+- Work with English, Tamil, Tanglish, Hindi, Malayalam, and Telugu.
 
-## How it works
-1. **Capture:** upload a photo of a page. Sarvam Document AI extracts the text.
-2. **Understand:** Sarvam 105B explains it in simple Tamil or English.
-3. **Listen:** Bulbul reads the explanation aloud.
-4. **Recall:** say what you remember. Saaras transcribes it.
-5. **Feedback:** Sarvam 105B compares your recall with the page and lists what you got, missed or mixed up.
-6. **Revisit:** weak passages come back tomorrow, strong ones in 3 days.
+## Run locally
 
-```
-page photo → Document AI → Sarvam 105B → Bulbul
-                              ↑
-              your voice → Saaras → feedback → review list
-```
-
-## Setup
 Requires Python 3.10+ and a Sarvam API key.
 
-```bash
-git clone https://github.com/Kamalini29/pakkathunai.git
-cd pakkathunai
+```powershell
+cd PakkaThunai
 python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-export SARVAM_API_KEY="your_key"   # PowerShell: $env:SARVAM_API_KEY="your_key"
+Copy-Item .env.example .env
+# Edit .env and set SARVAM_API_KEY to your key
 streamlit run app.py
 ```
 
-## Limitations
-- OCR quality depends on the photo and the print.
-- Feedback is model-generated and can be wrong; check it against the page.
+Alternatively, set the key in PowerShell before running Streamlit:
 
-## Roadmap
-- [ ] Page to text
-- [ ] Explanation and audio
-- [ ] Voice recall and feedback
-- [ ] Review list
-- [ ] Live demo and video
+```powershell
+$env:SARVAM_API_KEY = "your_key"
+streamlit run app.py
+```
+
+On Streamlit Community Cloud, add `SARVAM_API_KEY` in **App settings → Secrets**.
+
+## Tests
+
+```powershell
+python -m unittest
+```
+
+The app makes Sarvam requests only after a user submits content. API-dependent features require a valid API key and available account credits. Voice recording requires browser microphone permission; if it is unavailable, type the answer instead.
+
+## Notes
+
+- Document AI parses up to 20 pages per job. OCR quality depends on page clarity and print quality.
+- Recall feedback is model-generated; use the original passage as the source of truth.
+- This MVP keeps study content in the current Streamlit session and does not persist a review history.
 
 ## Author
+
 Kamalini Vaithyanathan ([@Kamalini29](https://github.com/Kamalini29))
